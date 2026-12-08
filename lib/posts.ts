@@ -2,6 +2,17 @@ import "server-only";
 import { cache } from "react";
 import { getSupabase } from "./supabase";
 
+export type Lang = "en" | "ko";
+
+export type PostTranslation = {
+  title: string;
+  content: string;
+  excerpt: string;
+  model: string;
+  translatedAt: string;
+  sourceHash?: string;
+};
+
 export type PostRow = {
   id: string;
   slug: string;
@@ -13,9 +24,20 @@ export type PostRow = {
   createdAt: string;
   updatedAt: string | null;
   categoryId: string | null;
+  /** Language the original title/content is written in. */
+  lang: Lang;
+  translations: Partial<Record<Lang, PostTranslation>>;
+  translationStatus: string | null;
+  translationError: string | null;
 };
 
-export type PostListItem = Omit<PostRow, "content"> & { readingTimeMinutes: number };
+export type PostListItem = Omit<PostRow, "content" | "translations"> & {
+  readingTimeMinutes: number;
+  /** Languages this post can be read in, original first. */
+  languages: Lang[];
+  /** Translated titles, for showing the reader's language in lists. */
+  titles: Partial<Record<Lang, string>>;
+};
 
 export type Category = {
   id: string;
@@ -25,8 +47,25 @@ export type Category = {
 };
 
 export function readingTimeMinutes(content: string) {
-  const words = content.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
+  const text = content.replace(/<[^>]+>/g, " ");
+  // Korean reads by syllable, not by space-separated word (~500 syllables/min).
+  const hangul = (text.match(/[가-힣]/g) ?? []).length;
+  const words = text.replace(/[가-힣]/g, "").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200 + hangul / 500));
+}
+
+/** Plain text of a post body, for search and feeds. */
+export function htmlToText(html: string) {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function extractExcerpt(content: string) {
@@ -48,7 +87,17 @@ export type PostDbRow = {
   created_at: string;
   updated_at: string | null;
   category_id: string | null;
+  // Added by 2026_12_bilingual_ideas_analytics.sql; optional so the site keeps
+  // working against a database that hasn't been migrated yet.
+  lang?: string | null;
+  translations?: Record<string, PostTranslation> | null;
+  translation_status?: string | null;
+  translation_error?: string | null;
 };
+
+export function isLang(value: unknown): value is Lang {
+  return value === "en" || value === "ko";
+}
 
 export function normalize(row: PostDbRow): PostRow {
   return {
@@ -62,12 +111,24 @@ export function normalize(row: PostDbRow): PostRow {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     categoryId: row.category_id,
+    lang: isLang(row.lang) ? row.lang : "en",
+    translations: row.translations ?? {},
+    translationStatus: row.translation_status ?? null,
+    translationError: row.translation_error ?? null,
   };
 }
 
 export function normalizeForList(row: PostDbRow): PostListItem {
-  const { content, ...rest } = normalize(row);
-  return { ...rest, readingTimeMinutes: readingTimeMinutes(content) };
+  const { content, translations, ...rest } = normalize(row);
+  const other = (Object.keys(translations) as Lang[]).filter((l) => l !== rest.lang && translations[l]?.content);
+  const titles: Partial<Record<Lang, string>> = { [rest.lang]: rest.title };
+  for (const l of other) titles[l] = translations[l]!.title;
+  return {
+    ...rest,
+    readingTimeMinutes: readingTimeMinutes(content),
+    languages: [rest.lang, ...other],
+    titles,
+  };
 }
 
 export async function getPublishedPosts(): Promise<PostListItem[]> {

@@ -7,7 +7,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api"],
+      // /admin is not listed: listing it advertises the login page. Admin pages
+      // carry a noindex robots meta instead, which crawlers can only see if allowed in.
+      disallow: ["/api"],
     },
     sitemap: `${BASE}/sitemap.xml`,
   };

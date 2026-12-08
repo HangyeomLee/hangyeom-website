@@ -1,18 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getSupabase } from "@/lib/supabase";
 import { sanitizePostHtml } from "@/lib/sanitize";
 import { isAdmin } from "@/lib/auth";
-import { extractExcerpt, normalize, normalizeForList } from "@/lib/posts";
+import { extractExcerpt, isLang, normalize, normalizeForList } from "@/lib/posts";
+import { cleanCustomSlug, slugify } from "@/lib/slug";
+import { detectLang, runPostTranslation } from "@/lib/post-translation";
 
-function slugify(title: string) {
-  const base = title
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "");
-  const suffix = Date.now().toString(36);
-  return base.length >= 3 ? `${base}-${suffix}` : `post-${suffix}`;
-}
+// Translation runs after the response; give it room.
+export const maxDuration = 300;
 
 export async function GET() {
   const supabase = getSupabase();
@@ -41,21 +37,28 @@ export async function POST(req: Request) {
 
   if (!title?.trim()) return NextResponse.json({ error: "title required" }, { status: 400 });
 
-  const slug = slugify(title);
+  const slug = cleanCustomSlug(body.slug) ?? slugify(title);
   const excerpt = extractExcerpt(content);
+  const lang = isLang(body.lang) ? body.lang : detectLang(title, content);
 
   const { data, error } = await supabase
     .from("posts")
-    .insert({ slug, title, content, excerpt, tags: tags ?? [], published: published ?? false, category_id: categoryId ?? null })
+    .insert({
+      slug, title, content, excerpt, lang,
+      tags: tags ?? [], published: published ?? false, category_id: categoryId ?? null,
+    })
     .select()
     .single();
 
   if (error) {
     console.error(error);
-    return NextResponse.json({ error: "internal error" }, { status: 500 });
+    const taken = error.code === "23505";
+    return NextResponse.json({ error: taken ? "slug already used" : "internal error" }, { status: taken ? 409 : 500 });
   }
+  if (data.published) after(() => runPostTranslation(data.slug));
   revalidatePath("/blog", "layout");
   revalidatePath("/");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/rss.xml");
   return NextResponse.json(normalize(data), { status: 201 });
 }

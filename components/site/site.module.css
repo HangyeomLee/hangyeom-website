@@ -89,9 +89,34 @@
 
 /* Mobile */
 
-.menuBtn {
+.themeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-strong);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-med) var(--ease-out);
+}
+
+.themeBtn:hover {
+  border-color: var(--border-strong);
+  transform: rotate(-12deg);
+}
+
+.mobileThemeSlot {
   display: none;
   margin-left: auto;
+}
+
+.menuBtn {
+  display: none;
+  margin-left: 0.5rem;
   align-items: center;
   justify-content: center;
   width: 44px;
@@ -115,6 +140,15 @@
 
   .menuBtn {
     display: inline-flex;
+  }
+
+  .mobileThemeSlot {
+    display: inline-flex;
+  }
+
+  .mobileThemeSlot .themeBtn {
+    width: 44px;
+    height: 44px;
   }
 
   .mobileNav {

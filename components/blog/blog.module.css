@@ -83,8 +83,8 @@
 
 .postCard:hover {
   border-color: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
 }
 
 .postCardMeta {
@@ -172,9 +172,16 @@
 /* ---------- Post body (prose) ---------- */
 
 .postContent {
-  font-size: 1rem;
-  line-height: 1.85;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
   color: var(--text);
+}
+
+.postContent:lang(ko) {
+  /* Hangul sets denser; keep the measure and give lines a little more air. */
+  line-height: 1.85;
+  word-break: keep-all;
 }
 
 .postContent h1,
@@ -348,4 +355,193 @@
   100% {
     background-position: -200% 0;
   }
+}
+
+/* ---------- Post tools: language switch, copy link ---------- */
+
+.postTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.langSwitch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.langBtn,
+.copyBtn {
+  min-height: 32px;
+  padding: 0.25rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-strong);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.langBtn:hover,
+.copyBtn:hover {
+  color: var(--text-strong);
+}
+
+.langBtnActive {
+  background: var(--text-strong);
+  color: var(--bg);
+}
+
+.langBtnActive:hover {
+  color: var(--bg);
+}
+
+.copyBtn {
+  border: 1px solid var(--border);
+}
+
+.mtNote {
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ---------- Table of contents ---------- */
+
+.toc {
+  margin: 0 0 2.2rem;
+  padding: 1rem 1.2rem;
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 10px 10px 0;
+}
+
+.tocLabel {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.toc a {
+  font-size: 0.9rem;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.toc a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.tocSub {
+  padding-left: 1rem;
+}
+
+/* ---------- Older / newer ---------- */
+
+.postNav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.postNavLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.postNavLink:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lift);
+}
+
+.postNavNext {
+  text-align: right;
+  grid-column: 2;
+}
+
+.postNavLabel {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.postNavTitle {
+  font-family: var(--font-display), serif;
+  font-size: 1.05rem;
+  color: var(--text-strong);
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  .postNav {
+    grid-template-columns: 1fr;
+  }
+  .postNavNext {
+    grid-column: 1;
+  }
+}
+
+/* Heading anchors: visible on hover/focus only. */
+.postContent :global(.heading-anchor) {
+  margin-left: 0.4rem;
+  color: var(--muted-decor);
+  opacity: 0;
+  font-weight: 400;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.postContent h2:hover :global(.heading-anchor),
+.postContent h3:hover :global(.heading-anchor),
+.postContent :global(.heading-anchor):focus-visible {
+  opacity: 1;
+}
+
+.postContent h2,
+.postContent h3 {
+  scroll-margin-top: 5rem;
+}
+
+.langBadge {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--muted-strong);
 }

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { CommandPalette } from "@/components/site/CommandPalette";
+import { PublicOnly } from "@/components/site/PublicOnly";
+import { PageViewTracker } from "@/components/site/PageViewTracker";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { profile } from "@/components/portfolioData";
 import styles from "@/components/site/site.module.css";
 
@@ -19,6 +23,15 @@ const displayFont = Newsreader({
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
 });
+
+const monoFont = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  weight: ["400", "500", "600"],
+});
+
+// Runs before first paint so a dark-mode reader never sees a light flash.
+const THEME_INIT = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
 
 const DESCRIPTION =
   "Backend software engineer studying Systems Design Engineering at Waterloo. Built a live B2B wholesale store, an on-prem CCTV vision system, and LLM agents. Open to co-op roles.";
@@ -64,17 +77,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={`${bodyFont.variable} ${displayFont.variable}`}>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <link rel="alternate" type="application/rss+xml" title="Hangyeom Christian Lee — Blog" href="/rss.xml" />
+      </head>
+      <body className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable}`}>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <SiteHeader />
+        <PublicOnly>
+          <SiteHeader />
+        </PublicOnly>
         <main id="main" className={styles.pageBody}>
           {children}
         </main>
-        <SiteFooter />
-        <CommandPalette />
+        <PublicOnly>
+          <SiteFooter />
+          <CommandPalette />
+          <PageViewTracker />
+          <Analytics />
+          <SpeedInsights />
+        </PublicOnly>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_LD).replace(/</g, "\\u003c") }}

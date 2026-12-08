@@ -38,6 +38,9 @@ export function SideProjectsSection() {
   return (
     <section id="side-projects" className={styles.section}>
       <div className={styles.container}>
+        <div className="section-label" aria-hidden="true">
+          <span className="section-label__num">04</span> Side projects
+        </div>
         <h2 className={styles.sectionTitle}>Smaller things</h2>
         <p className={styles.sectionLead}>
           Weekend builds, coursework, and one site for a hotel. AI projects are grouped first.

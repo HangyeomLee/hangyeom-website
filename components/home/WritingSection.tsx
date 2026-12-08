@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { getCategories, getPublishedPosts } from "@/lib/posts";
 import styles from "./home.module.css";
+import { formatDate } from "@/lib/format";
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
-}
 
 export async function WritingSection() {
   // A Supabase hiccup shouldn't take the home page down with it.
@@ -23,6 +21,9 @@ export async function WritingSection() {
   return (
     <section id="writing" className={styles.section}>
       <div className={styles.container}>
+        <div className="section-label" aria-hidden="true">
+          <span className="section-label__num">02</span> Writing
+        </div>
         <h2 className={styles.sectionTitle}>Incident write-ups</h2>
         <p className={styles.sectionLead}>
           I write up the incidents. Mostly from running the store: the morning our ads were pulled

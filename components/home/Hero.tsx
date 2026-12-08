@@ -6,14 +6,21 @@ export function Hero() {
   return (
     <section className={styles.hero}>
       <div className={styles.container}>
-        <h1 className={styles.heroTitle}>{profile.name}</h1>
-        <p className={styles.heroFacts}>
+        <div className="section-label reveal" aria-hidden="true">
+          <span className="section-label__num">00</span> Waterloo · Toronto
+        </div>
+        <h1 className={`${styles.heroTitle} reveal`} style={{ "--i": 1 } as React.CSSProperties}>
+          {profile.name}
+        </h1>
+        <p className={`${styles.heroFacts} reveal`} style={{ "--i": 2 } as React.CSSProperties}>
           {profile.positioning}
         </p>
 
-        <p className={styles.heroSubtitle}>{profile.subtitle}</p>
+        <p className={`${styles.heroSubtitle} reveal`} style={{ "--i": 3 } as React.CSSProperties}>
+          {profile.subtitle}
+        </p>
 
-        <div className={styles.heroCta}>
+        <div className={`${styles.heroCta} reveal`} style={{ "--i": 4 } as React.CSSProperties}>
           <Link href="/#projects" className={styles.btnPrimary}>
             See what I&rsquo;ve built
           </Link>

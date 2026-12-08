@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "./ThemeToggle";
 import styles from "./site.module.css";
 
 const NAV = [
@@ -104,8 +105,12 @@ export function SiteHeader() {
             Search
             <span className={styles.cmdKey}>{isMac ? "⌘K" : "Ctrl K"}</span>
           </button>
+          <ThemeToggle />
         </nav>
 
+        <div className={styles.mobileThemeSlot}>
+          <ThemeToggle />
+        </div>
         <button
           type="button"
           className={styles.menuBtn}

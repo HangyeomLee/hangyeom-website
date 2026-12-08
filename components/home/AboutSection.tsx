@@ -5,6 +5,9 @@ export function AboutSection() {
   return (
     <section id="contact" className={styles.section}>
       <div className={styles.container}>
+        <div className="section-label" aria-hidden="true">
+          <span className="section-label__num">06</span> About
+        </div>
         <h2 className={styles.sectionTitle}>About me</h2>
 
         <div className={styles.aboutGrid}>

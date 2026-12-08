@@ -1,25 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Category, PostListItem } from "@/lib/posts";
 import styles from "./blog.module.css";
+import { formatDate } from "@/lib/format";
 
 type Props = {
   posts: PostListItem[];
   categories: Category[];
 };
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-CA", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
 
 export function BlogList({ posts, categories }: Props) {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  // Reader's language, picked up after mount (same rule as the post page).
+  const [readerLang, setReaderLang] = useState<"en" | "ko" | null>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("blog-lang");
+    if (saved === "en" || saved === "ko") setReaderLang(saved);
+    else setReaderLang(navigator.language?.toLowerCase().startsWith("ko") ? "ko" : "en");
+  }, []);
 
   const usedCategories = categories.filter((c) => posts.some((p) => p.categoryId === c.id));
   const filtered = activeCategory ? posts.filter((p) => p.categoryId === activeCategory) : posts;
@@ -67,8 +69,18 @@ export function BlogList({ posts, categories }: Props) {
                 )}
                 <span>{formatDate(post.createdAt)}</span>
                 <span>· {post.readingTimeMinutes} min read</span>
+                {post.languages?.length > 1 && (
+                  <span className={styles.langBadge} title="Readable in English and Korean">
+                    EN · 한
+                  </span>
+                )}
+                {post.languages?.length === 1 && post.lang === "ko" && (
+                  <span className={styles.langBadge}>한국어</span>
+                )}
               </div>
-              <h2 className={styles.postCardTitle}>{post.title}</h2>
+              <h2 className={styles.postCardTitle} lang={readerLang && post.titles?.[readerLang] ? readerLang : post.lang}>
+                {(readerLang && post.titles?.[readerLang]) || post.title}
+              </h2>
               {post.excerpt && <p className={styles.postCardExcerpt}>{post.excerpt}…</p>}
               {post.tags?.length > 0 && (
                 <div className={styles.tags}>

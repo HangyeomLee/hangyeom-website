@@ -10,7 +10,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function NewPostPage() {
+export default async function NewPostPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ idea?: string }>;
+}) {
   if (!(await isAdmin())) redirect("/admin");
-  return <PostEditor />;
+  const { idea } = await searchParams;
+  return <PostEditor ideaId={typeof idea === "string" ? idea : undefined} />;
 }

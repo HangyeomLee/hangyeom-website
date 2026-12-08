@@ -13,10 +13,10 @@
 .heroTitle {
   margin: 0;
   font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2.1rem, 5vw, 3rem);
+  font-size: var(--step-6);
   font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
   color: var(--text-strong);
 }
 
@@ -92,12 +92,22 @@
 
 .sectionTitle {
   margin: 0;
-  padding-bottom: 0.8rem;
-  border-bottom: 1px solid var(--border);
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.5rem;
+  font-size: clamp(1.6rem, 3.2vw, 2rem);
   font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   color: var(--text-strong);
+}
+
+/* Sections rise in as they scroll into view, where the browser supports
+   scroll-driven animation; elsewhere they are simply there. */
+@supports (animation-timeline: view()) {
+  .section > .container {
+    animation: rise-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
 }
 
 .sectionLead {
@@ -297,11 +307,14 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--bg);
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-med) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out);
 }
 
 .postCard:hover {
   border-color: var(--border-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
 }
 
 .postMeta {
@@ -457,4 +470,40 @@
 .repoChipMeta {
   color: var(--muted);
   font-size: 0.72rem;
+}
+
+.expMore {
+  margin-top: 0.4rem;
+}
+
+.expMore > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+  cursor: pointer;
+  list-style: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.expMore > summary::-webkit-details-marker {
+  display: none;
+}
+
+.expMore > summary::before {
+  content: "+";
+  color: var(--accent);
+}
+
+.expMore[open] > summary::before {
+  content: "−";
+}
+
+.expMore > summary:hover {
+  color: var(--text-strong);
 }
