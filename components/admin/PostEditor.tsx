@@ -12,6 +12,7 @@ import type { NodeViewProps, Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Image as TiptapImage } from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
+import "react-image-crop/dist/ReactCrop.css";
 import ReactCrop, { type Crop, type PixelCrop } from "react-image-crop";
 import { useRouter } from "next/navigation";
 import { CategoryManager, type Category } from "./CategoryManager";
@@ -114,6 +115,8 @@ function ImageNodeView({ node, updateAttributes, selected }: NodeViewProps) {
         style={{ display: "inline-block", position: "relative", maxWidth: "100%", userSelect: "none" }}
         data-drag-handle
       >
+        {/* Editor node renders arbitrary user-sized images; next/image doesn't fit here. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
           alt={alt ?? ""}
@@ -176,6 +179,8 @@ function ImageNodeView({ node, updateAttributes, selected }: NodeViewProps) {
                   onChange={(c) => setCrop(c)}
                   onComplete={(c) => setCompletedCrop(c)}
                 >
+                  {/* ReactCrop needs a plain <img> ref to measure the source. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     ref={cropImgRef}
                     src={src}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getPublishedPosts } from "@/lib/posts";
+import { getCategories, getPublishedPosts } from "@/lib/posts";
 import styles from "./home.module.css";
 
 function formatDate(iso: string) {
@@ -10,7 +10,11 @@ export async function WritingSection() {
   // A Supabase hiccup shouldn't take the home page down with it.
   let posts;
   try {
-    posts = (await getPublishedPosts()).slice(0, 3);
+    const [all, categories] = await Promise.all([getPublishedPosts(), getCategories()]);
+    const hidden = new Set(
+      categories.filter((c) => c.name.toLowerCase() === "life thoughts").map((c) => c.id),
+    );
+    posts = all.filter((p) => !p.categoryId || !hidden.has(p.categoryId)).slice(0, 3);
   } catch {
     return null;
   }
@@ -19,7 +23,7 @@ export async function WritingSection() {
   return (
     <section id="writing" className={styles.section}>
       <div className={styles.container}>
-        <h2 className={styles.sectionTitle}>Things that went wrong</h2>
+        <h2 className={styles.sectionTitle}>Incident write-ups</h2>
         <p className={styles.sectionLead}>
           I write up the incidents. Mostly from running the store: the morning our ads were pulled
           for selling tobacco we don&rsquo;t sell, the traffic that never turned into orders, the

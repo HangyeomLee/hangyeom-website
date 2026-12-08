@@ -8,16 +8,18 @@ export function Hero() {
       <div className={styles.container}>
         <h1 className={styles.heroTitle}>{profile.name}</h1>
         <p className={styles.heroFacts}>
-          Full-stack developer. Systems Design Engineering at Waterloo.
+          {profile.positioning}
         </p>
 
         <p className={styles.heroSubtitle}>{profile.subtitle}</p>
-        <p className={styles.heroSubtitle}>{profile.availability}</p>
 
         <div className={styles.heroCta}>
           <Link href="/#projects" className={styles.btnPrimary}>
             See what I&rsquo;ve built
           </Link>
+          <a href={`mailto:${profile.email}`} className={styles.btnSecondary}>
+            Email me
+          </a>
           <Link href="/resume" className={styles.btnSecondary}>
             Resume
           </Link>

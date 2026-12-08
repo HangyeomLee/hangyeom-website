@@ -1,4 +1,4 @@
-# hangyeom.dev — Portfolio
+# hangyeom-website — Portfolio
 
 Recruiter-optimized portfolio built with Next.js 15 (App Router). Server-rendered
 pages, real routes, and a Supabase-backed blog with an authenticated admin area.

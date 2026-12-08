@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 import { isAdmin } from "@/lib/auth";
 
 function slugify(name: string) {
@@ -11,16 +11,23 @@ function slugify(name: string) {
 }
 
 export async function GET() {
+  const supabase = getSupabase();
+  if (!supabase) return NextResponse.json({ error: "service unavailable" }, { status: 503 });
   const { data, error } = await supabase
     .from("categories")
     .select("*")
     .order("name", { ascending: true });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error(error);
+    return NextResponse.json({ error: "internal error" }, { status: 500 });
+  }
   return NextResponse.json(data ?? []);
 }
 
 export async function POST(req: Request) {
+  const supabase = getSupabase();
+  if (!supabase) return NextResponse.json({ error: "service unavailable" }, { status: 503 });
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const body = await req.json();
@@ -39,7 +46,7 @@ export async function POST(req: Request) {
 
   if (error) {
     const status = error.code === "23505" ? 409 : 500;
-    const message = error.code === "23505" ? "이미 존재하는 카테고리입니다." : error.message;
+    const message = error.code === "23505" ? "이미 존재하는 카테고리입니다." : (console.error(error), "internal error");
     return NextResponse.json({ error: message }, { status });
   }
   return NextResponse.json(data, { status: 201 });

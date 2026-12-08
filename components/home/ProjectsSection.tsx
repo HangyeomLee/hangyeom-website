@@ -8,8 +8,8 @@ export function ProjectsSection() {
       <div className={styles.container}>
         <h2 className={styles.sectionTitle}>Things I&rsquo;ve built</h2>
         <p className={styles.sectionLead}>
-          Two systems other people depend on. One sells things every day, the other watched a
-          train station plaza for crowd surges. Every screenshot is from the running app.
+          Two systems other people depend on, plus an LLM agent. One sells things every day, one
+          watched a train station plaza for crowd surges. Every screenshot is from the running app.
         </p>
         <div className={styles.projectGrid}>
           {products.map((p) => (

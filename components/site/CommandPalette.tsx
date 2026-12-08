@@ -97,7 +97,7 @@ export function CommandPalette() {
 
   return (
     <div className={styles.overlay} onClick={() => setOpen(false)}>
-      <div className={styles.box} onClick={(e) => e.stopPropagation()}>
+      <div className={styles.box} role="dialog" aria-modal="true" aria-label="Search the site" onClick={(e) => e.stopPropagation()}>
         <input
           ref={inputRef}
           className={styles.input}
@@ -108,6 +108,7 @@ export function CommandPalette() {
           }}
           onKeyDown={handleKeyDown}
           placeholder="Search pages, projects…"
+          aria-label="Search pages and projects"
         />
 
         <div className={styles.items}>

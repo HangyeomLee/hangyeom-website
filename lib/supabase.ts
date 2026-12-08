@@ -1,7 +1,16 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+let client: SupabaseClient | null | undefined;
 
-export const supabase = createClient(url, key);
+/**
+ * Lazy Supabase client. Returns null when env is missing (e.g. CI builds) so
+ * callers can fall back to empty data instead of crashing at import time.
+ */
+export function getSupabase(): SupabaseClient | null {
+  if (client !== undefined) return client;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  client = url && key ? createClient(url, key) : null;
+  return client;
+}

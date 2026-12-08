@@ -32,6 +32,8 @@ export function CategoryManager({ open, onClose, onChange }: Props) {
       .catch(() => setLoading(false));
   };
 
+  // Refetch only when the panel opens; `load` changes identity every render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (open) load(); }, [open]);
 
   if (!open) return null;

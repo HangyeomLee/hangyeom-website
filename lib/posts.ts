@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { supabase } from "./supabase";
+import { getSupabase } from "./supabase";
 
 export type PostRow = {
   id: string;
@@ -36,23 +36,43 @@ export function extractExcerpt(content: string) {
   return text.slice(0, 180);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function normalize(row: any) {
+// Shape of a `posts` row as Supabase returns it (snake_case columns).
+export type PostDbRow = {
+  id: string;
+  slug: string;
+  title: string;
+  content: string | null;
+  excerpt: string | null;
+  tags: string[] | null;
+  published: boolean;
+  created_at: string;
+  updated_at: string | null;
+  category_id: string | null;
+};
+
+export function normalize(row: PostDbRow): PostRow {
   return {
-    ...row,
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    content: row.content ?? "",
+    excerpt: row.excerpt ?? "",
+    tags: row.tags ?? [],
+    published: row.published,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     categoryId: row.category_id,
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function normalizeForList(row: any): PostListItem {
+export function normalizeForList(row: PostDbRow): PostListItem {
   const { content, ...rest } = normalize(row);
-  return { ...rest, readingTimeMinutes: readingTimeMinutes(content ?? "") };
+  return { ...rest, readingTimeMinutes: readingTimeMinutes(content) };
 }
 
 export async function getPublishedPosts(): Promise<PostListItem[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
   const { data, error } = await supabase
     .from("posts")
     .select("*")
@@ -65,6 +85,8 @@ export async function getPublishedPosts(): Promise<PostListItem[]> {
 
 // cache() dedupes the generateMetadata + page render calls within one request.
 export const getPostBySlug = cache(async (slug: string): Promise<PostRow | null> => {
+  const supabase = getSupabase();
+  if (!supabase) return null;
   const { data, error } = await supabase
     .from("posts")
     .select("*")
@@ -77,6 +99,8 @@ export const getPostBySlug = cache(async (slug: string): Promise<PostRow | null>
 });
 
 export async function getCategories(): Promise<Category[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
   const { data, error } = await supabase
     .from("categories")
     .select("*")

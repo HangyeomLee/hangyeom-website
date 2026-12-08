@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { experience, profile, skills } from "@/components/portfolioData";
 import { PrintButton } from "@/components/resume/PrintButton";
+import { RichText } from "@/components/RichText";
 import styles from "./resume.module.css";
 
 export const metadata: Metadata = {
   title: "Resume",
   description:
-    "Resume of Hangyeom Christian Lee, a Systems Design Engineering student at the University of Waterloo.",
+    "Resume of Hangyeom Christian Lee. Backend software engineer, Systems Design Engineering at Waterloo, open to co-op roles.",
 };
 
 const RESUME_PROJECTS = [
@@ -24,6 +25,13 @@ const RESUME_PROJECTS = [
     bullets: [
       "A 50GB crowd-counting model served from a Docker container on the client's own hardware, since the CCTV footage could not leave the building. Retraining on real plaza footage took accuracy from 76% to 83%.",
       "Rewrote the pipeline from one procedural script into threaded services, which cut latency about 30% and held 10-15 FPS per stream across several cameras.",
+    ],
+  },
+  {
+    name: "Semiconductor GraphRAG agent (take-home assessment)",
+    stack: "Python, FastAPI, PostgreSQL, Anthropic API, MCP, GraphRAG",
+    bullets: [
+      "A chat agent for semiconductor analysts that answers from a knowledge graph with provenance on every fact, ending in an evidence chain. Web search results stay in a separate tier and are never written into the graph.",
     ],
   },
   {
@@ -52,12 +60,10 @@ export default function ResumePage() {
 
         <h2 className={styles.sectionTitle}>Summary</h2>
         <p className={styles.summary}>
-          Systems Design Engineering student at the University of Waterloo. I was the only
-          developer on mask12.com, a wholesale store in Toronto, where I built the account and
-          pricing rules, the Stripe checkout, the shipping automation, and the admin screens the
-          staff still use. Before that I worked on computer vision, on a crowd monitoring system
-          in Busan and on a facial analysis SDK. Looking for a co-op internship in full-stack,
-          backend, or ML engineering.
+          {profile.positioning} I was the only developer on mask12.com, a live B2B wholesale
+          store in Toronto, where I built the account and pricing rules, the Stripe checkout, the
+          shipping automation, and the admin screens the staff still use. I also built an on-prem
+          CCTV crowd-monitoring system in Busan and LLM agents. Open to co-op roles.
         </p>
 
         <h2 className={styles.sectionTitle}>Experience</h2>
@@ -72,7 +78,9 @@ export default function ResumePage() {
             {e.bullets.length > 0 && (
               <ul className={styles.bullets}>
                 {e.bullets.map((b) => (
-                  <li key={b}>{b}</li>
+                  <li key={b}>
+                    <RichText>{b}</RichText>
+                  </li>
                 ))}
               </ul>
             )}
@@ -88,7 +96,9 @@ export default function ResumePage() {
             <p className={styles.entryDesc}>{p.stack}</p>
             <ul className={styles.bullets}>
               {p.bullets.map((b) => (
-                <li key={b}>{b}</li>
+                <li key={b}>
+                    <RichText>{b}</RichText>
+                  </li>
               ))}
             </ul>
           </div>

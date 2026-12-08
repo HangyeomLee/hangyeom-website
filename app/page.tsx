@@ -7,6 +7,8 @@ import { ExperienceSection } from "@/components/home/ExperienceSection";
 import { SkillsSection } from "@/components/home/SkillsSection";
 import { AboutSection } from "@/components/home/AboutSection";
 
+export const revalidate = 3600;
+
 export default function Page() {
   return (
     <>

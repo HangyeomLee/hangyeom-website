@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProductBySlug, products, profile } from "@/components/portfolioData";
+import {
+  getProductBySlug,
+  products,
+  profile,
+} from "@/components/portfolioData";
 import { ProjectGallery } from "@/components/projects/ProjectGallery";
 import { RichText } from "@/components/RichText";
 import styles from "@/components/projects/projects.module.css";
@@ -21,10 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: product.title,
     description: product.positioning,
+    alternates: { canonical: `/projects/${product.slug}` },
     openGraph: {
       title: `${product.title} — ${profile.name}`,
       description: product.positioning,
-      images: [{ url: product.image }],
+      ...(product.image ? { images: [{ url: product.image }] } : {}),
     },
   };
 }
@@ -35,8 +40,20 @@ export default async function ProjectPage({ params }: Props) {
   if (!product) notFound();
 
   const galleryImages = [
-    { src: product.image, alt: product.imageAlt, label: "Main" },
-    ...product.gallery.map((g) => ({ src: g.image, alt: g.alt, label: g.label })),
+    ...(product.image
+      ? [
+          {
+            src: product.image,
+            alt: product.imageAlt ?? product.title,
+            label: "Main",
+          },
+        ]
+      : []),
+    ...(product.gallery ?? []).map((g) => ({
+      src: g.image,
+      alt: g.alt,
+      label: g.label,
+    })),
   ];
 
   return (
@@ -54,29 +71,47 @@ export default async function ProjectPage({ params }: Props) {
 
       <div className={styles.detailActions}>
         {product.liveUrl && (
-          <a href={product.liveUrl} target="_blank" rel="noreferrer" className={homeStyles.btnPrimary}>
+          <a
+            href={product.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={homeStyles.btnPrimary}
+          >
             Visit the site
           </a>
         )}
         {product.repoUrl && (
-          <a href={product.repoUrl} target="_blank" rel="noreferrer" className={homeStyles.btnSecondary}>
+          <a
+            href={product.repoUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={homeStyles.btnSecondary}
+          >
             Source on GitHub
           </a>
         )}
       </div>
 
-      <div className={styles.heroImageWrap}>
-        <Image
-          src={product.image}
-          alt={product.imageAlt}
-          width={1600}
-          height={900}
-          priority
-          sizes="(max-width: 900px) 100vw, 860px"
-          className={styles.heroImage}
-        />
-      </div>
-      <div className={styles.captureLabel}>{product.captureLabel}</div>
+      {product.image && (
+        <>
+          {product.image && (
+            <div className={styles.heroImageWrap}>
+              <Image
+                src={product.image}
+                alt={product.imageAlt ?? product.title}
+                width={1600}
+                height={900}
+                priority
+                sizes="(max-width: 900px) 100vw, 860px"
+                className={styles.heroImage}
+              />
+            </div>
+          )}
+          {product.image && (
+            <div className={styles.captureLabel}>{product.captureLabel}</div>
+          )}
+        </>
+      )}
 
       <section className={styles.detailSection}>
         <h2 className={styles.detailSectionTitle}>What it is</h2>
@@ -89,15 +124,21 @@ export default async function ProjectPage({ params }: Props) {
           <dl className={styles.caseStudy}>
             <dt className={styles.caseStudyTerm}>The problem</dt>
             <dd className={styles.caseStudyDesc}>
-              <RichText className={styles.inlineLink}>{product.caseStudy.problem}</RichText>
+              <RichText className={styles.inlineLink}>
+                {product.caseStudy.problem}
+              </RichText>
             </dd>
             <dt className={styles.caseStudyTerm}>The approach</dt>
             <dd className={styles.caseStudyDesc}>
-              <RichText className={styles.inlineLink}>{product.caseStudy.approach}</RichText>
+              <RichText className={styles.inlineLink}>
+                {product.caseStudy.approach}
+              </RichText>
             </dd>
             <dt className={styles.caseStudyTerm}>The tradeoff</dt>
             <dd className={styles.caseStudyDesc}>
-              <RichText className={styles.inlineLink}>{product.caseStudy.tradeoff}</RichText>
+              <RichText className={styles.inlineLink}>
+                {product.caseStudy.tradeoff}
+              </RichText>
             </dd>
           </dl>
         </section>
@@ -126,10 +167,12 @@ export default async function ProjectPage({ params }: Props) {
         <div className={styles.resultBox}>{product.result}</div>
       </section>
 
-      <section className={styles.detailSection}>
-        <h2 className={styles.detailSectionTitle}>Screenshots</h2>
-        <ProjectGallery images={galleryImages} />
-      </section>
+      {galleryImages.length > 0 && (
+        <section className={styles.detailSection}>
+          <h2 className={styles.detailSectionTitle}>Screenshots</h2>
+          <ProjectGallery images={galleryImages} />
+        </section>
+      )}
     </article>
   );
 }

@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { products } from "@/components/portfolioData";
 import { getPublishedPosts } from "@/lib/posts";
 
+export const revalidate = 3600;
+
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hangyeom-website.vercel.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

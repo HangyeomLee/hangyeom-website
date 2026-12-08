@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCategories, getPostBySlug, getPublishedPosts, readingTimeMinutes } from "@/lib/posts";
+import { getCategories, getPostBySlug, getPublishedPosts, readingTimeMinutes, type PostRow } from "@/lib/posts";
+import { sanitizePostHtml } from "@/lib/sanitize";
 import styles from "@/components/blog/blog.module.css";
 
 export const revalidate = 60;
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hangyeom-website.vercel.app";
 
 // Prerender all published posts at build time; unknown slugs render on demand.
 // Never fail the build on a Supabase hiccup.
@@ -33,15 +36,39 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // 404 here (before streaming starts) so missing/draft slugs get a real 404
   // status instead of a streamed 200 with not-found UI.
   if (!post) notFound();
+  const url = `/blog/${post.slug}`;
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: { canonical: url },
+    // Next merges openGraph shallowly, so repeat the site-level fields here.
     openGraph: {
       type: "article",
+      siteName: "Hangyeom Christian Lee",
+      locale: "en_CA",
+      url,
       title: post.title,
       description: post.excerpt,
       publishedTime: post.createdAt,
+      modifiedTime: post.updatedAt ?? post.createdAt,
+      authors: ["Hangyeom Christian Lee"],
+      tags: post.tags,
     },
+  };
+}
+
+function articleJsonLd(post: PostRow) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: post.createdAt,
+    dateModified: post.updatedAt ?? post.createdAt,
+    url: `${SITE_URL}/blog/${post.slug}`,
+    mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+    author: { "@type": "Person", name: "Hangyeom Christian Lee", url: SITE_URL },
+    keywords: post.tags.join(", "),
   };
 }
 
@@ -57,6 +84,10 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <article className={styles.wrap}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(post)).replace(/</g, "\\u003c") }}
+      />
       <Link href="/blog" className={styles.backLink}>
         ← All posts
       </Link>
@@ -89,8 +120,8 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
       </header>
 
-      {/* Content is TipTap HTML authored only by the authenticated admin. */}
-      <div className={styles.postContent} dangerouslySetInnerHTML={{ __html: post.content }} />
+      {/* TipTap HTML, sanitized again at render as defense in depth. */}
+      <div className={styles.postContent} dangerouslySetInnerHTML={{ __html: sanitizePostHtml(post.content) }} />
     </article>
   );
 }

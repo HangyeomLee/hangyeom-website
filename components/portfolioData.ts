@@ -1,15 +1,15 @@
 export const profile = {
   name: "Hangyeom Christian Lee",
+  positioning: "Backend software engineer. Systems Design Engineering at Waterloo.",
   subtitle:
-    "I build web systems that other people rely on to do their jobs. Last summer I was the only developer on a wholesale distributor's e-commerce platform, which meant the login, the checkout, the shipping labels, and the admin screens the staff use every day were all mine to get right. Before that I worked on computer vision, first on a crowd-counting system for a train station plaza in Busan, then on a facial emotion model I helped move from a notebook into a real service.",
+    "I built a live B2B wholesale store (mask12.com) as its only developer, an on-prem CCTV crowd-monitoring system for a train station plaza in Busan, and LLM agents. Open to co-op roles.",
   location: "Waterloo / Toronto, ON, Canada",
   email: "h38lee@uwaterloo.ca",
   github: "https://github.com/HangyeomLee",
   linkedin: "https://www.linkedin.com/in/hangyeomlee",
   about:
-    "I'm in Systems Design Engineering at the University of Waterloo, graduating in 2029. The work I care about sits where software meets someone's actual job: an order that has to reach the warehouse, a price a customer shouldn't see, a camera feed a safety officer is watching. My last co-op was the clearest version of that. I built the company's store by myself, launched it, then spent the rest of the term making it something the staff could run after I left. I'm bilingual in Korean and English, and I've done most of my engineering work in both.",
-  // TODO(user): confirm exact co-op term (e.g. "Winter 2027") and add it here.
-  availability: "Open to co-op internships in full-stack, backend, or ML engineering.",
+    "I'm in Systems Design Engineering at the University of Waterloo, graduating in 2029. The work I care about sits where software meets someone's actual job: an order that has to reach the warehouse, a price a customer shouldn't see, a camera feed a safety officer is watching. The clearest version of that was mask12.com. I built the company's store by myself, launched it, then spent the rest of my co-op term making it something the staff could run after I left. I'm bilingual in Korean and English, and I've done most of my engineering work in both.",
+  availability: "Open to co-op roles.",
   school: "University of Waterloo · Systems Design Engineering",
 };
 
@@ -25,9 +25,9 @@ export const experience: ExperienceEntry[] = [
   {
     role: "Full-Stack Developer",
     company: "Butterfly Fashion Trading",
-    period: "May 2026 – present · Toronto",
+    period: "May–Aug 2026 (co-op), part-time since · Toronto",
     description:
-      "A wholesale distribution business that has been running since 1996. I was their only developer. I built the e-commerce platform on Next.js, TypeScript, Supabase, Stripe and Shippo, launched it in June, and now maintain it part-time alongside the company's marketing.",
+      "A wholesale distribution business that has been running since 1996. I was their only developer. I built the e-commerce platform on Next.js, TypeScript, Supabase, Stripe and Shippo, launched it in June 2026, and have maintained it part-time since, alongside the company's marketing.",
     bullets: [
       "Built the whole platform on my own and put it live in mid-June 2026. It still runs, and the people using it day to day are not engineers.",
       "Found seven tables that anyone holding the public API key could read, write and delete without logging in. Rather than keep patching call sites I moved enforcement into the database: three kinds of account (admin, wholesale, guest) with row-level security policies on 13 tables, so a wholesale price is hidden by the database itself and not by a check I might forget to write. [Write-up.](/blog/the-door-that-kept-being-left-open)",
@@ -51,7 +51,7 @@ export const experience: ExperienceEntry[] = [
     ],
   },
   {
-    role: "Software Engineer",
+    role: "Software Engineer (Backend)",
     company: "Buil Planning",
     period: "Jan 2024 – Jun 2024 · Busan, South Korea",
     description:
@@ -96,12 +96,16 @@ export const skills: SkillGroup[] = [
   { label: "Frontend", items: ["React", "Next.js (App Router)", "Tailwind CSS", "Framer Motion"] },
   {
     label: "Backend",
-    items: ["Node.js", "PostgreSQL", "Supabase", "Row Level Security", "Django", "Flask", "FastAPI", "REST APIs"],
+    items: ["Node.js", "PostgreSQL", "Supabase", "Row Level Security", "Flask", "Django", "FastAPI", "REST APIs"],
   },
   { label: "Infrastructure", items: ["Vercel", "Docker", "AWS (EC2, S3)", "Linux", "GitHub Actions", "ONNX Runtime"] },
   {
     label: "Third-party APIs",
     items: ["Stripe", "Shippo (Canada Post, UPS)", "QuickBooks", "Meta Ads"],
+  },
+  {
+    label: "LLM and agents",
+    items: ["LLM agents", "RAG / GraphRAG", "Anthropic API", "MCP", "Embeddings (FAISS)"],
   },
   { label: "Testing", items: ["Playwright"] },
   {
@@ -123,7 +127,7 @@ export type Product = {
   caseStudy?: { problem: string; approach: string; tradeoff: string };
   impact: string[];
   result: string;
-  image: string;
+  image: string | null;
   imageAlt: string;
   repoUrl: string | null;
   liveUrl: string | null;
@@ -214,6 +218,42 @@ export const products: Product[] = [
     ],
   },
   {
+    slug: "semiconductor-graphrag",
+    title: "Semiconductor GraphRAG agent",
+    year: "2026",
+    tag: "LLM agent",
+    oneLiner:
+      "A chat agent for semiconductor equity analysts, answering from a knowledge graph where every fact keeps its source. Built as a take-home assessment.",
+    stack: ["Python", "FastAPI", "PostgreSQL", "Anthropic API", "MCP", "GraphRAG", "D3", "Docker"],
+    positioning:
+      "A GraphRAG agent for fundamental analysts covering the semiconductor supply chain. It holds customer, supplier and partner relationships among 11 equipment and component companies, and answers with an evidence chain instead of a verdict. I built it as a take-home assessment for a Forward Deployed Engineer role, so the code is private.",
+    summary:
+      "Each relationship in the graph is stored with provenance attached when it is ingested. A question gets an answer that ends in an evidence chain, with each source expandable to the sentence it rests on. Where the graph has nothing, the agent says so instead of guessing.",
+    caseStudy: {
+      problem:
+        "An analyst has to stand behind an answer, so a chatbot that sounds right is not enough. Every claim needs a source the analyst can check, and anything the graph does not know should be said out loud.",
+      approach:
+        "Provenance is attached to each fact at ingest time. Confidence is a label a person assigns, not a score the system computes. When asked about a company the graph does not know, the agent looks it up in earnings-call transcripts through MCP and records what it finds, marked as model-extracted and not reviewed by a person. Anthropic models handle extraction and answers.",
+      tradeoff:
+        "Web search results are kept in a separate tier, labelled as reference, and never written into the graph. That keeps every edge traceable to a filing or transcript, at the cost of web findings never becoming first-class facts. My own evaluation also found that the citation checks pass on only about half of the web-sourced rows.",
+    },
+    impact: [
+      "A knowledge graph of relationships among 11 semiconductor equipment and component companies, each fact carrying its source.",
+      "A chat agent whose answers end in an expandable evidence chain, and which reports \"0 results\" when the graph has nothing.",
+      "Live learning: for an unknown listed company, the agent searches earnings-call transcripts through MCP and adds what it finds with provenance, marked as not reviewed by a person.",
+      "A separate, labelled tier for web search results that can never become a graph edge or a citation.",
+      "A graph view and a page that shows each stage a question passes through.",
+      "Built with an AI coding agent, and the repo's memo discloses which decisions were mine and which were the agent's.",
+    ],
+    result: "Take-home assessment for a Forward Deployed Engineer role. Code is private.",
+    image: null,
+    imageAlt: "",
+    repoUrl: null,
+    liveUrl: null,
+    captureLabel: "",
+    gallery: [],
+  },
+  {
     slug: "ai-monitoring",
     title: "AI Crowd Monitoring Platform",
     year: "2024",
@@ -261,10 +301,11 @@ export type SideProject = {
   stack: string;
   repoUrl: string | null;
   liveUrl: string | null;
+  group?: "ai";
 };
 
-// Smaller builds. Kept as a list on purpose: none of these have users, and
-// giving them full cards next to the two real systems oversells them.
+// Smaller builds. Kept as a list on purpose: full cards are for the systems
+// that run in production.
 export const sideProjects: SideProject[] = [
   {
     name: "Pinegrove Hotel",
@@ -286,6 +327,7 @@ export const sideProjects: SideProject[] = [
   },
   {
     name: "Argumint",
+    group: "ai",
     year: "2026",
     blurb:
       "A debate site where replies are drawn as a graph instead of a thread, votes arrive over WebSockets, and the ranking decays with time so the earliest comment can't camp at the top.",
@@ -295,6 +337,7 @@ export const sideProjects: SideProject[] = [
   },
   {
     name: "KB Bank FAQ chatbot",
+    group: "ai",
     year: "2026",
     blurb:
       "Answers questions about a bank's services by searching its FAQ documents first and writing the answer from what it finds, so it can point at a source instead of inventing one.",
@@ -329,5 +372,5 @@ export function getProductBySlug(slug: string) {
 export const featuredRepos = [
   { name: "cctv", label: "The crowd monitoring system", url: "https://github.com/HangyeomLee/cctv" },
   { name: "hangyeom-website", label: "This site", url: "https://github.com/HangyeomLee/hangyeom-website" },
-  { name: "neetcode-submissions", label: "Practice problems", url: "https://github.com/HangyeomLee/neetcode-submissions" },
+  { name: "argumint", label: "Debate site with a reply graph", url: "https://github.com/HangyeomLee/argumint" },
 ];

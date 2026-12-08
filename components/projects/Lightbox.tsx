@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./lightbox.module.css";
 
@@ -18,9 +18,38 @@ type Props = {
 
 export function Lightbox({ images, startIndex = 0, onClose }: Props) {
   const [idx, setIdx] = useState(startIndex);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Focus management: focus close button, restore focus on unmount, lock body scroll.
+  useEffect(() => {
+    const trigger = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      trigger?.focus?.();
+    };
+  }, []);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>("button:not([disabled])");
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !dialogRef.current.contains(active))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !dialogRef.current.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") setIdx((i) => (i + 1) % images.length);
       if (e.key === "ArrowLeft") setIdx((i) => (i - 1 + images.length) % images.length);
@@ -33,8 +62,15 @@ export function Lightbox({ images, startIndex = 0, onClose }: Props) {
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.content} onClick={(e) => e.stopPropagation()}>
-        <button className={styles.close} onClick={onClose} aria-label="Close">
+      <div
+        ref={dialogRef}
+        className={styles.content}
+        role="dialog"
+        aria-modal="true"
+        aria-label={current.label ? `Image viewer: ${current.label}` : "Image viewer"}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button ref={closeRef} className={styles.close} onClick={onClose} aria-label="Close">
           ×
         </button>
 
@@ -45,6 +81,7 @@ export function Lightbox({ images, startIndex = 0, onClose }: Props) {
             alt={current.alt}
             width={1200}
             height={800}
+            sizes="90vw"
             className={styles.image}
           />
         </div>

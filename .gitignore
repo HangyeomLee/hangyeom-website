@@ -45,3 +45,7 @@ passpass.md
 
 # tooling
 .playwright-mcp/
+
+# graphify knowledge graph (rebuilt locally)
+graphify-out/
+.omc/

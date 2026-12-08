@@ -1,0 +1,38 @@
+<p>Every edge in the graph links to a sentence in an SEC filing or an earnings-call transcript. An analyst can open that sentence and read it. Web search made that harder to keep, so I had to decide what it was allowed to write.</p>
+<p>The graph has gaps. Ask about a supply relationship that no filing or transcript mentions, and the honest answer is "nothing stored." The tempting next step is to search the web and save what comes back. I did not do that. Web results live in a separate, weaker tier, and they never become edges.</p>
+<h2>Why a web result cannot be an edge</h2>
+<p>Every fact in the graph can be checked against something a person can re-read. A filing quote is the company's own words, and I hold the document. A web page is a third party's reporting, and it can change or disappear after the search. Nobody can re-check it the way they can re-check a filing.</p>
+<p>If web facts went into the same tables, the shipped graph would hold two kinds of content with two different guarantees, and nothing on the page would tell them apart. So I made the separation structural instead of relying on a promise.</p>
+<h2>How it is kept apart</h2>
+<p>The web module has no database access. A test reads its source code to confirm that, so the boundary cannot drift quietly. Web results sit in their own tables with no foreign key into the graph, and web-only companies are not added to the company list.</p>
+<p>An answer that used the web ends with a block titled "Web reference (not a primary source)." Each relation is graded as official (a page on a domain the company owns), press (any third party), or speculative (a rumor). It also carries its publication date and the date it was looked up. Nothing can raise a grade. The model proposes, and code decides.</p>
+<p>Some of these guarantees are tests, not intentions:</p>
+<ul>
+<li>The graph's answers about a pair are identical with or without web rows about that pair.</li>
+<li>A whole web turn changes no row in the primary tables.</li>
+<li>A stored web summary never appears in a model prompt.</li>
+<li>A web link can never become an edge or a citation.</li>
+</ul>
+<h2>Citations, checked in code</h2>
+<p>The search API attaches a citation to each sentence it writes. I made one rule from that: a relationship can only come from a cited sentence. The closing summary and any uncited sentence yield nothing, however confident they sound. The stored link is the page behind that cited sentence, and the model never types a URL.</p>
+<p>Then code runs two checks against the cited passage: do both company names appear in it, and does every number in the summary appear in it? That is all. The checks do not read meaning or confirm the outlet. A pass is labeled "Cited source (company names match the cited passage)." A failure is labeled "Related source (link to this sentence not verified)." Only the outcome is stored, never the passage, because it is page text.</p>
+<h2>The result: about half pass</h2>
+<p>The checks pass on about half the rows. In the first real runs, 14 of 29 rows passed both checks. In a later run of the current prompt, 6 of the 12 rows it kept passed.</p>
+<p>Most failures come from the excerpt, not from a wrong claim. The cited passage is about 150 characters, so it often cuts off the second company or the year. Some passages are in Korean while the graph only knows the English name. A failure does not mean the row is wrong, and a pass does not mean it is right. The README's known-limits section says the same.</p>
+<p>[TODO: No pass rate has been measured in the repo since the 2026-09-28 change to the number rule. If you re-ran the checks on real rows since then, add the date, the row count and the rate here.]</p>
+<h2>What the number taught me</h2>
+<p><strong>A citation is a link, not proof.</strong> In one run, a sentence said "according to Reuters" over a passage that read "According to Yonhap News." The citation made the mismatch visible. It did not make the sentence true.</p>
+<p><strong>Test the checks against real responses, not fakes.</strong> The first live run read zero results from searches that returned ten. The pinned SDK did not know the search blocks, so the code read nested results as empty and recorded three real company pairs as "nothing found." Unit tests missed it because every fake was a plain object I had written. Four of the five defects I fixed in that round were invisible to the tests for the same reason.</p>
+<p><strong>Some rules fail on ordinary prose.</strong> Counting English number words such as "two" as figures failed rows over sentences like "the two companies." It never once caught a wrong figure, so I removed it and kept the fraction words.</p>
+<p><strong>Old sources look current.</strong> A 2004 press release was stored as a current relationship. Any row published more than three years ago now shows as "published N years ago." The three-year cutoff is provisional. I did not tune it on data.</p>
+<h2>What is still open</h2>
+<ul>
+<li>A doubtful row can pass both checks. The checks confirm the passage names both companies, not that it says what the summary says.</li>
+<li>Denials are not extracted, so a source saying "no relationship" produces no row.</li>
+<li>Wrong information can be stored. The summary is generated from untrusted pages.</li>
+<li>Re-using cited text commercially needs a legal review. It has not happened.</li>
+</ul>
+<p>The principle behind all of this is that the system never judges. The analyst who asks the question has to stand behind the answer. The system's job is to show where each fact came from and how strong its source is.</p>
+<p>[TODO: Decide whether to name LinqAlpha. The repo says "LinqAlpha Forward Deployed Engineer coding assessment." This draft says "take-home assessment" for now.]</p>
+<p>[TODO: Decide whether to disclose that an AI coding agent wrote most of the code and documents. The README discloses this, and `docs/memo.md` has the full split. This draft does not mention it.]</p>
+<p>[TODO: Add a publish date, and a screenshot of the "Web reference" block if you want one. The repo has no image of it.]</p>

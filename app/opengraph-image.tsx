@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Hangyeom Christian Lee — Full-stack developer";
+export const alt = "Hangyeom Christian Lee — Backend Software Engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -24,7 +24,7 @@ export default function OpengraphImage() {
           Hangyeom Christian Lee
         </div>
         <div style={{ fontSize: "34px", color: "#6D675C", marginTop: "24px" }}>
-          Full-stack developer. Systems Design Engineering at Waterloo.
+          Backend software engineer. Systems Design Engineering at Waterloo.
         </div>
         <div
           style={{
