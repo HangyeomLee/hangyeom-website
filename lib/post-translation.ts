@@ -1,7 +1,7 @@
 import "server-only";
-import { revalidatePath } from "next/cache";
 import { getSupabase } from "./supabase";
 import { normalize, type Lang } from "./posts";
+import { revalidatePosts } from "./revalidate";
 import { translatePost, translationEnabled } from "./translate";
 
 /** Guess a post's language from its text: mostly Hangul means Korean. */
@@ -41,8 +41,7 @@ export async function runPostTranslation(slug: string, force = false) {
       .eq("id", post.id);
     if (saveError) throw new Error(saveError.message);
     if (post.published) {
-      revalidatePath(`/blog/${post.slug}`);
-      revalidatePath("/blog");
+      revalidatePosts();
     }
     return result;
   } catch (e) {

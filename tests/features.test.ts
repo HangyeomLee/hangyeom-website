@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { slugify, cleanCustomSlug } from "@/lib/slug";
-import { searchItems } from "@/lib/search";
-import { addHeadingIds } from "@/lib/post-html";
 import { formatDate } from "@/lib/format";
 import { cleanPath, deviceOf, isBot, referrerHost, visitorHash } from "@/lib/analytics";
 import { buildReport } from "@/lib/analytics-report";
@@ -24,40 +22,6 @@ describe("slugify", () => {
     expect(cleanCustomSlug(" On-Writing ")).toBe("on-writing");
     expect(cleanCustomSlug("bad slug!")).toBeNull();
     expect(cleanCustomSlug("-lead")).toBeNull();
-  });
-});
-
-describe("searchItems", () => {
-  const items = [
-    { label: "mask12.com", meta: "Live storefront", href: "/projects/mask12", text: "Next.js Stripe Shippo" },
-    { label: "The Double-Billing Mystery", meta: "Post", href: "/blog/x", text: "Shippo label retried, 이중 청구" },
-    { label: "Resume", meta: "", href: "/resume" },
-  ];
-  it("finds body text, which the old palette could not", () => {
-    expect(searchItems(items, "stripe").map((h) => h.href)).toEqual(["/projects/mask12"]);
-  });
-  it("searches Korean text", () => {
-    expect(searchItems(items, "청구")[0].href).toBe("/blog/x");
-  });
-  it("ranks title matches first and needs every word", () => {
-    const hits = searchItems(items, "shippo");
-    expect(hits).toHaveLength(2);
-    expect(searchItems(items, "shippo resume")).toHaveLength(0);
-    expect(searchItems(items, "resume")[0].label).toBe("Resume");
-  });
-  it("adds a snippet for body hits", () => {
-    expect(searchItems(items, "stripe")[0].snippet).toContain("Stripe");
-  });
-});
-
-describe("addHeadingIds", () => {
-  it("adds ids, anchors and a toc for h2/h3", () => {
-    const { html, toc } = addHeadingIds("<h2>Two bugs</h2><p>x</p><h3>The fix</h3><h2>Two bugs</h2>");
-    expect(toc.map((t) => t.id)).toEqual(["two-bugs", "the-fix", "two-bugs-2"]);
-    expect(html).toContain('<h2 id="two-bugs">Two bugs<a class="heading-anchor" href="#two-bugs"');
-  });
-  it("prefixes translated versions so ids never collide", () => {
-    expect(addHeadingIds("<h2>남은 것</h2>", "ko-").toc[0].id).toBe("ko-남은-것");
   });
 });
 

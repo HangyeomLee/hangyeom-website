@@ -1,4 +1,4 @@
-import { getPublishedPosts } from "@/lib/posts";
+import { excerpt, getAllPostsSafe } from "@/lib/blog";
 
 export const revalidate = 3600;
 
@@ -14,16 +14,17 @@ function xml(s: string) {
 }
 
 export async function GET() {
-  const posts = await getPublishedPosts().catch(() => []);
+  const posts = await getAllPostsSafe();
   const items = posts
     .map((p) => {
+      const original = p.versions[p.lang]!;
       const url = `${SITE_URL}/blog/${p.slug}`;
       return `    <item>
-      <title>${xml(p.title)}</title>
+      <title>${xml(original.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
-      <pubDate>${new Date(p.createdAt).toUTCString()}</pubDate>
-      <description>${xml(p.excerpt)}</description>
+      <pubDate>${new Date(p.publishedAt).toUTCString()}</pubDate>
+      <description>${xml(excerpt(original.html, 300))}</description>
 ${p.tags.map((t) => `      <category>${xml(t)}</category>`).join("\n")}
     </item>`;
     })

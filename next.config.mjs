@@ -36,6 +36,8 @@ const nextConfig = {
     return [
       // Browsers and crawlers ask for /favicon.ico directly; the real icon is generated at /icon.
       { source: "/favicon.ico", destination: "/icon", permanent: true },
+      { source: "/projects/ai-monitoring", destination: "/projects/crowd-monitoring", permanent: true },
+      { source: "/projects/semiconductor-graphrag", destination: "/#work", permanent: false },
       {
         source: "/resume.pdf",
         destination: "/resume",

@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePosts } from "@/lib/revalidate";
 import { getSupabase } from "@/lib/supabase";
 import { sanitizePostHtml } from "@/lib/sanitize";
 import { isAdmin } from "@/lib/auth";
@@ -8,14 +8,6 @@ import { detectLang, runPostTranslation } from "@/lib/post-translation";
 import { isSameOrigin } from "@/lib/origin";
 
 export const maxDuration = 300;
-
-function revalidateBlog(slug: string) {
-  revalidatePath("/blog", "layout");
-  revalidatePath(`/blog/${slug}`);
-  revalidatePath("/");
-  revalidatePath("/sitemap.xml");
-  revalidatePath("/rss.xml");
-}
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const supabase = getSupabase();
@@ -62,7 +54,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ slug: st
   }
   if (!autosave) {
     if (data.published) after(() => runPostTranslation(data.slug));
-    revalidateBlog(slug);
+    revalidatePosts();
   }
   return NextResponse.json(normalize(data));
 }
@@ -79,6 +71,6 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ slug:
     console.error(error);
     return NextResponse.json({ error: "internal error" }, { status: 500 });
   }
-  revalidateBlog(slug);
+  revalidatePosts();
   return NextResponse.json({ ok: true });
 }

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { chunkHtml, otherLang, sourceHash, translatePost } from "@/lib/translate";
 import { detectLang } from "@/lib/post-translation";
 
-vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: vi.fn(), revalidatePath: () => {} }));
 
 describe("chunkHtml", () => {
   it("keeps whole blocks and never splits a <pre>", () => {

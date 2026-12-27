@@ -1,13 +1,14 @@
 # hangyeom-website — Portfolio
 
-Recruiter-optimized portfolio built with Next.js 15 (App Router). Server-rendered
+Recruiter-optimized portfolio built with Next.js 16 (App Router). Server-rendered
 pages, real routes, and a Supabase-backed blog with an authenticated admin area.
 
 ## Routes
 
-- `/` — one-page home (hero, metrics, projects, experience, skills, contact)
-- `/projects/[slug]` — project case studies (SSG)
-- `/blog`, `/blog/[slug]` — blog, server-rendered with ISR (60s)
+- `/` — home (timeline, case studies, featured + recent posts, experience, builds, contact), English/Korean
+- `/projects/[slug]` — project case studies 
+- `/blog`, `/blog/[slug]` — blog, from Supabase, cached 60s
+- `/blog/books` — bookshelf (`lib/books.ts`)
 - `/resume` — print-optimized HTML resume ("Download PDF" = browser print)
 - `/admin` — password-protected post editor (create/edit/delete, categories, image upload)
 
@@ -30,9 +31,9 @@ Open `http://localhost:3000`
 
 ## Files you will edit most often
 
-- `components/portfolioData.ts` — profile, metrics, experience, projects
-- `app/resume/page.tsx` — resume content
-- `app/globals.css` — design tokens (colors, fonts)
+- `lib/content.ts`, `lib/content.ko.ts` — profile, metrics, experience, case studies, resume
+- `lib/i18n.ts` — interface text
+- `app/(site)/globals.css` — design tokens
 
 ## Build
 

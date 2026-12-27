@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePosts } from "@/lib/revalidate";
 import { getSupabase } from "@/lib/supabase";
 import { sanitizePostHtml } from "@/lib/sanitize";
 import { isAdmin } from "@/lib/auth";
@@ -58,9 +58,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: taken ? "slug already used" : "internal error" }, { status: taken ? 409 : 500 });
   }
   if (data.published) after(() => runPostTranslation(data.slug));
-  revalidatePath("/blog", "layout");
-  revalidatePath("/");
-  revalidatePath("/sitemap.xml");
-  revalidatePath("/rss.xml");
+  revalidatePosts();
   return NextResponse.json(normalize(data), { status: 201 });
 }
