@@ -5,6 +5,7 @@ import { sanitizePostHtml } from "@/lib/sanitize";
 import { isAdmin } from "@/lib/auth";
 import { extractExcerpt, isLang, normalize } from "@/lib/posts";
 import { detectLang, runPostTranslation } from "@/lib/post-translation";
+import { isSameOrigin } from "@/lib/origin";
 
 export const maxDuration = 300;
 
@@ -34,6 +35,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
  * revalidated, so a timer can call this safely.
  */
 export async function PUT(req: Request, { params }: { params: Promise<{ slug: string }> }) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const supabase = getSupabase();
   if (!supabase) return NextResponse.json({ error: "service unavailable" }, { status: 503 });
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -65,7 +67,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ slug: st
   return NextResponse.json(normalize(data));
 }
 
-export async function DELETE(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ slug: string }> }) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const supabase = getSupabase();
   if (!supabase) return NextResponse.json({ error: "service unavailable" }, { status: 503 });
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

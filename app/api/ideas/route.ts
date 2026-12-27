@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { isAdmin } from "@/lib/auth";
 import { ideaInput, normalizeIdea } from "@/lib/ideas";
+import { isSameOrigin } from "@/lib/origin";
 
 // Ideas are private notes: every method is admin-only.
 export async function GET() {
@@ -17,6 +18,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const supabase = getSupabase();
   if (!supabase) return NextResponse.json({ error: "service unavailable" }, { status: 503 });

@@ -6,6 +6,7 @@ import { isAdmin } from "@/lib/auth";
 import { extractExcerpt, isLang, normalize, normalizeForList } from "@/lib/posts";
 import { cleanCustomSlug, slugify } from "@/lib/slug";
 import { detectLang, runPostTranslation } from "@/lib/post-translation";
+import { isSameOrigin } from "@/lib/origin";
 
 // Translation runs after the response; give it room.
 export const maxDuration = 300;
@@ -27,6 +28,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const supabase = getSupabase();
   if (!supabase) return NextResponse.json({ error: "service unavailable" }, { status: 503 });
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

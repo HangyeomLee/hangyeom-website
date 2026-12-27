@@ -26,6 +26,7 @@ Open `http://localhost:3000`
 - `ADMIN_PASSWORD` — /admin login password
 - `AUTH_SECRET` — HMAC key for the admin session cookie (32+ random bytes)
 - `NEXT_PUBLIC_SITE_URL` — canonical site URL (used by metadata + sitemap)
+- `CRON_SECRET` — required for `/api/cron/keepalive` (Vercel Cron sends it as a Bearer token; without it every call returns 401 and the Supabase keepalive never runs)
 
 ## Files you will edit most often
 

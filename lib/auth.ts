@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE = "admin_session";
 
-const SESSION_DAYS = 7;
+const SESSION_DAYS = 1;
 
 function hmac(value: string) {
   const secret = process.env.AUTH_SECRET;

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { isAdmin } from "@/lib/auth";
+import { isSameOrigin } from "@/lib/origin";
 
 function slugify(name: string) {
   return name
@@ -26,6 +27,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const supabase = getSupabase();
   if (!supabase) return NextResponse.json({ error: "service unavailable" }, { status: 503 });
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

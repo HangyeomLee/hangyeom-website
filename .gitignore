@@ -49,3 +49,6 @@ passpass.md
 # graphify knowledge graph (rebuilt locally)
 graphify-out/
 .omc/
+
+# Claude Code worktrees (nested git checkouts)
+.claude/worktrees/

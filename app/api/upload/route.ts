@@ -2,11 +2,13 @@ import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { isAdmin } from "@/lib/auth";
 import { IMAGE_TYPES, matchesImageSignature } from "@/lib/image-signature";
+import { isSameOrigin } from "@/lib/origin";
 
 const BUCKET = "blog-images";
 const MAX_SIZE = 10 * 1024 * 1024;
 
 export async function POST(req: Request) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const supabase = getSupabase();
   if (!supabase) return NextResponse.json({ error: "service unavailable" }, { status: 503 });
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
