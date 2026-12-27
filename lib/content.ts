@@ -16,8 +16,8 @@ export const site = {
   // 기존 사이트처럼 /resume 페이지에서 브라우저 인쇄로 PDF를 저장해요.
   resumeUrl: "/resume",
   location: "Waterloo / Toronto, ON · Korean and English",
-  // TODO: 다음 코업 텀 (예: "Fall 2027")
-  nextTerm: "[NEXT TERM]",
+  // 다음 코업 텀. 한국어 표기는 lib/content.ko.ts 의 siteKo.nextTerm
+  nextTerm: "Fall 2027",
 };
 
 export const now = [

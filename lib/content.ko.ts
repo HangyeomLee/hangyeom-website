@@ -8,6 +8,7 @@ export const siteKo = {
     "개발자예요. 엔지니어가 아닌 사람들이 매일 일하는 데 쓰는 시스템을 만들고, 제가 없어도 돌아갈 때까지 곁에 있어요.",
   school: "워털루 대학교 시스템 디자인 공학 · 2029년 졸업 예정",
   location: "워털루 / 토론토 · 한국어와 영어",
+  nextTerm: "2027년 가을",
 };
 
 export const proofKo = [
