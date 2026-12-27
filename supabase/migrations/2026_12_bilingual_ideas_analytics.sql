@@ -46,7 +46,9 @@ update posts p set
   translation_status = 'done',
   updated_at = now()
 from split s
-where p.id = s.id and s.en_part is not null and s.ko_part is not null;
+where p.id = s.id and s.en_part is not null and s.ko_part is not null
+  -- Leave posts that alternate languages paragraph by paragraph as they are.
+  and s.en_part !~ '[가-힣]';
 
 -- ── 3. Fold "<slug>-ko" rows into "<slug>" ───────────────────────────────────
 update posts en set
